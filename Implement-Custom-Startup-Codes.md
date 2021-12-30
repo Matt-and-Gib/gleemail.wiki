@@ -4,7 +4,7 @@ Your class must inherit `public StartupCodeHandler`, therefore, you'll need;
 * `#include "startupcodehandler.h"` in your header,
 * and `#include "include/keyvaluepair.h"` and `#include "include/queue.h"` in your implementation.
 
-You will also need a private `const char` to serve as your startup code. Please note, your code cannot conflict with an existing code (and whichever is registered first will block any others). We recommend the following naming convention: `const char YOUR_FUNCTIONALITY_STARTUP_CODE = 'z'`.
+You will also need a private `const char` to serve as your startup code. Please note, your code cannot conflict with an existing code (and whichever is registered first will block any others). We recommend the following naming convention: `const char YOUR_FUNCTIONALITY_STARTUP_CODE = 'z';`.
 
 Finally, you must have a callback function of type `bool` with no parameters (something like `bool myStartupFunction() {}`).
 
