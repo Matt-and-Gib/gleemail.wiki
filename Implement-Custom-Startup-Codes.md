@@ -1,0 +1,78 @@
+# How to Implement Custom Startup Codes
+
+Your class must inherit `public StartupCodeHandler`, therefore, you'll need;
+* `#include "startupcodehandler.h"` in your header,
+* and `#include "include/keyvaluepair.h"` and `#include "include/queue.h"` in your implementation.
+
+You will also need a private `const char` to serve as your startup code. Please note, your code cannot conflict with an existing code (and whichever is registered first will block any others). We recommend the following naming convention: `const char YOUR_FUNCTIONALITY_STARTUP_CODE = 'z'`.
+
+Finally, you must have a callback function of type `bool` with no parameters (something like `bool myStartupFunction() {}`).
+
+Next, implement the following public functions:
+
+**Declaration**
+```c++
+void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers);
+void startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void));
+```
+
+**Definition**
+```c++
+void _YOUR_CLASS_NAME_::registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) {
+	startupCodeHandlers.enqueue(new KVPair<char, StartupCodeHandlerData*>(YOUR_FUNCTIONALITY_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<bool (StartupCodeHandler::*)(void)>(&_YOUR_CLASS_NAME_::myStartupFunction))));
+}
+
+
+void _YOUR_CLASS_NAME_::startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) {
+	(this->*reinterpret_cast<bool (_YOUR_CLASS_NAME_::*)(void)>(memberFunction))();
+}
+```
+
+With all of that done, you simply need to call `registerNewStartupCodes(startupCodeHandlers);` from an instance of your class. Please remember: startup codes are only checked during the `setup()` function in main.
+
+## Example
+
+**Storage.h**
+```c++
+#include "startupcodehandler.h"
+
+class Storage final : public StartupCodeHandler {
+private:
+	const char RESET_STARTUP_CODE = 'R';
+	bool resetStartupCodeReceived() {return eraseAll(133769);}
+...
+public:
+	void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>&);
+	void startupCodeReceived(bool (StartupCodeHandler::*)(void));
+...
+}
+```
+
+**Storage.cpp**
+```c++
+#include "include/keyvaluepair.h"
+#include "include/queue.h"
+
+Storage::Storage() : StartupCodeHandler() {
+...
+}
+
+void Storage::registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) {
+	startupCodeHandlers.enqueue(new KVPair<char, StartupCodeHandlerData*>(RESET_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<bool (StartupCodeHandler::*)(void)>(&Storage::resetStartupCodeReceived))));
+}
+
+
+void Storage::startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) {
+	(this->*reinterpret_cast<bool (Storage::*)(void)>(memberFunction))();
+}
+
+```
+
+**main.cpp - within setup()**
+```c++
+case SETUP_LEVEL::STORAGE:
+	storage = new Storage;
+	storage->registerNewStartupCodes(startupCodeHandlers);
+...
+break;
+```
