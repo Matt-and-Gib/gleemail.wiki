@@ -36,7 +36,7 @@ void _YOUR_CLASS_NAME_::startupCodeReceived(bool (StartupCodeHandler::*memberFun
 }
 ```
 
-With all of that done, you simply need to call `registerNewStartupCodes(startupCodeHandlers);` from an instance of your class in the setup() function in main.cpp. Please remember: startup codes are only checked during the `setup()` function in main.
+With all of that done, you simply need to call `registerNewStartupCodes(startupCodeHandlers);` from an instance of your class in the `setup()` function in main.cpp. When a user enables the Startup Code Prompt via *-A*, then enters the startup code that you specified in your class (`YOUR_FUNCTIONALITY_STARTUP_CODE`), your callback function (`bool myStartupFunction()`) will be called.
 
 ## Example
 
