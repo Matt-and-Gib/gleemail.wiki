@@ -16,7 +16,7 @@ private:
 bool myStartupFunction() {}
 ```
 
-Next, copy/paste the following public functions into your class:
+Next, copy/paste the following **public** functions into your class:
 
 **Declaration**
 ```c++
