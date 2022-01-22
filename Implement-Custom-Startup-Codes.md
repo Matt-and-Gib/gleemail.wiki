@@ -32,7 +32,7 @@ void _YOUR_CLASS_NAME_::registerNewStartupCodes(Queue<KVPair<char, StartupCodeHa
 
 
 void _YOUR_CLASS_NAME_::startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) {
-	(this->*reinterpret_cast<bool (_YOUR_CLASS_NAME_::*)(void)>(memberFunction))();
+	(this->*(reinterpret_cast<bool (_YOUR_CLASS_NAME_::*)(void)>(memberFunction)))();
 }
 ```
 
