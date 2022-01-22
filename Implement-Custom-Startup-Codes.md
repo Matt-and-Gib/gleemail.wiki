@@ -4,13 +4,13 @@ Your class must inherit `public StartupCodeHandler`, therefore, you'll need;
 * `#include "startupcodehandler.h"` in your header,
 * and `#include "include/keyvaluepair.h"` and `#include "include/queue.h"` in your implementation.
 
-You will also need a private `const char` in your class to serve as your startup code. Please note, your startup code cannot conflict with an existing startup code (and whichever is registered first will block any others). We recommend the following naming convention:
+You will also need at least one private `const char` in your class to serve as your startup code. Please note, your startup code cannot conflict with an existing startup code (and whichever is registered first will block any others). We recommend the following naming convention:
 ```c++
 private:
 const char YOUR_FUNCTIONALITY_STARTUP_CODE = 'z';
 ```
 
-Finally, your class must have a private callback function of type `bool` with no parameters. This function will be called when your startup code is detected. Something like:
+Finally, your class must have at least one private callback function of type `bool` with no parameters. This function will be called when your startup code is detected. Something like:
 ```c++
 private:
 bool myStartupFunction() {}
@@ -20,8 +20,8 @@ Next, copy/paste the following public functions into your class:
 
 **Declaration**
 ```c++
-void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers);
-void startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void));
+void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) override;
+void startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) override;
 ```
 
 **Definition**
