@@ -1,6 +1,6 @@
 # How to Implement Custom Startup Codes
 
-Your class must inherit `public StartupCodeHandler`, therefore, you'll need;
+Your class must inherit `public StartupCodeHandler`, therefore, you'll need:
 * `#include "startupcodehandler.h"` in your header,
 * and `#include "include/keyvaluepair.h"` and `#include "include/queue.h"` in your implementation.
 
