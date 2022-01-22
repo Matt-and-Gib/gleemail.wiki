@@ -21,7 +21,7 @@ Next, copy/paste the following public functions into your class:
 **Declaration**
 ```c++
 void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) override;
-void startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) override;
+void startupCodeReceived(bool (StartupCodeHandler::*)(void)) override;
 ```
 
 **Definition**
