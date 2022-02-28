@@ -10,10 +10,10 @@ private:
 const char YOUR_FUNCTIONALITY_STARTUP_CODE = 'z';
 ```
 
-Finally, your class must have at least one private callback function of type `bool` with no parameters. This function will be called when your startup code is detected. Something like:
+Finally, your class must have at least one private callback function of type `void` with no parameters. This function will be called when your startup code is detected. Something like:
 ```c++
 private:
-bool myStartupFunction() {}
+void myStartupFunction() {}
 ```
 
 Next, copy/paste the following **public** functions into your class:
@@ -26,13 +26,13 @@ void startupCodeReceived(bool (StartupCodeHandler::*)(void)) override;
 
 **Definition**
 ```c++
-void _YOUR_CLASS_NAME_::registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) {
-	startupCodeHandlers.enqueue(new KVPair<char, StartupCodeHandlerData*>(YOUR_FUNCTIONALITY_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<bool (StartupCodeHandler::*)(void)>(&_YOUR_CLASS_NAME_::myStartupFunction))));
+void _YOUR_CLASS_NAME_::registerNewStartupCodes(Queue<KVPair<const char&, StartupCodeHandlerData* const>>& startupCodeHandlers) override {
+	startupCodeHandlers.enqueue(new KVPair<const char&, StartupCodeHandlerData* const>(YOUR_FUNCTIONALITY_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<void (StartupCodeHandler::*)(void)>(&_YOUR_CLASS_NAME_::myStartupFunction))));
 }
 
 
-void _YOUR_CLASS_NAME_::startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) {
-	(this->*(reinterpret_cast<bool (_YOUR_CLASS_NAME_::*)(void)>(memberFunction)))();
+void _YOUR_CLASS_NAME_::startupCodeReceived(void (StartupCodeHandler::*memberFunction)(void)) override {
+	(this->*(reinterpret_cast<void (_YOUR_CLASS_NAME_::*)(void)>(memberFunction)))();
 }
 ```
 
@@ -51,11 +51,11 @@ With all of that done, you simply need to call `registerNewStartupCodes(startupC
 class Storage final : public StartupCodeHandler {
 private:
 	const char RESET_STARTUP_CODE = 'R';
-	bool resetStartupCodeReceived() {return eraseAll(133769);}
+	void resetStartupCodeReceived() {return eraseAll(133769);}
 ...
 public:
-	void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>&);
-	void startupCodeReceived(bool (StartupCodeHandler::*)(void));
+	void registerNewStartupCodes(Queue<KVPair<const char&, StartupCodeHandlerData* const>>&) override;
+	void startupCodeReceived(void (StartupCodeHandler::*)(void)) override;
 ...
 }
 ```
@@ -69,13 +69,13 @@ Storage::Storage() : StartupCodeHandler() {
 ...
 }
 
-void Storage::registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>& startupCodeHandlers) {
-	startupCodeHandlers.enqueue(new KVPair<char, StartupCodeHandlerData*>(RESET_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<bool (StartupCodeHandler::*)(void)>(&Storage::resetStartupCodeReceived))));
+void Storage::registerNewStartupCodes(Queue<KVPair<const char&, StartupCodeHandlerData* const>>& startupCodeHandlers) {
+	startupCodeHandlers.enqueue(new KVPair<const char&, StartupCodeHandlerData* const>(RESET_STARTUP_CODE, new StartupCodeHandlerData(this, reinterpret_cast<void (StartupCodeHandler::*)(void)>(&Storage::resetStartupCodeReceived))));
 }
 
 
-void Storage::startupCodeReceived(bool (StartupCodeHandler::*memberFunction)(void)) {
-	(this->*reinterpret_cast<bool (Storage::*)(void)>(memberFunction))();
+void Storage::startupCodeReceived(void (StartupCodeHandler::*memberFunction)(void)) {
+	(this->*reinterpret_cast<void (Storage::*)(void)>(memberFunction))();
 }
 
 ```
