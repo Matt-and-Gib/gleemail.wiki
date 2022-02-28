@@ -20,8 +20,8 @@ Next, copy/paste the following **public** functions into your class:
 
 **Declaration**
 ```c++
-void registerNewStartupCodes(Queue<KVPair<char, StartupCodeHandlerData*>>&) override;
-void startupCodeReceived(bool (StartupCodeHandler::*)(void)) override;
+void registerNewStartupCodes(Queue<KVPair<const char&, StartupCodeHandlerData* const>>&) override;
+void startupCodeReceived(void (StartupCodeHandler::*)(void)) override;
 ```
 
 **Definition**
